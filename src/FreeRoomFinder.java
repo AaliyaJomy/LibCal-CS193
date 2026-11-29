@@ -6,20 +6,13 @@ import java.util.ArrayList;
 
 public class FreeRoomFinder {
 
-    private static final String FORMAT_ERROR_MESSAGE =
-            "Invalid format. Please use YYYY-MM-DD or YYYY-MM-DD HH:mm.";
+    private static final String FORMAT_ERROR_MESSAGE ="Invalid format. Please use YYYY-MM-DD or YYYY-MM-DD HH:mm.";
 
-    private static final DateTimeFormatter DATE_FORMATTER =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    private static final DateTimeFormatter DATE_TIME_MINUTE_FORMATTER =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-    private static final DateTimeFormatter DATE_TIME_SECOND_FORMATTER =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final DateTimeFormatter DATE_TIME_MINUTE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private static final DateTimeFormatter DATE_TIME_SECOND_FORMATTER =DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    public ArrayList<TimeSlot> getFreeSlotsByUserInput(
-            ArrayList<TimeSlot> allSlots,
-            RoomList rooms,
-            String userInput) {
+    public ArrayList<TimeSlot> getFreeSlotsByUserInput( ArrayList<TimeSlot> allSlots,RoomList rooms, String userInput) {
 
         ArrayList<TimeSlot> result = new ArrayList<>();
         if (userInput == null || userInput.isBlank()) {
@@ -43,12 +36,10 @@ public class FreeRoomFinder {
         for (int i = 0; i < allSlots.size(); i++) {
             TimeSlot slot = allSlots.get(i);
 
-            // 1. Must not be booked
             if (slot.isBooked()) {
                 continue;
             }
 
-            // 2. Must be in WALC or HSSE
             int roomIndex = rooms.findIndexByItemId(slot.getItemId());
             if (!rooms.isTargetBuilding(roomIndex)) {
                 continue;
@@ -60,14 +51,13 @@ public class FreeRoomFinder {
                 continue;
             }
 
-            // 3A. Date-only mode: any open slot starting on that YYYY-MM-DD date
             if (isDateOnly) {
                 if (start.startsWith(cleaned)) {
                     result.add(slot);
                 }
             }
-            // 3B. Date + time mode: open slot covering that exact timestamp (start <= target < end)
             else {
+                // Treat intervals as [start, end) so an exact boundary timestamp doesn't match a slot that just ended.
                 if (start.compareTo(cleaned) <= 0 && cleaned.compareTo(end) < 0) {
                     result.add(slot);
                 }
@@ -114,6 +104,7 @@ public class FreeRoomFinder {
         if (data == null) {
             return null;
         }
+        // Convert 'T' separators to spaces so string date/time comparisons stay consistent.
         return data.trim().replace('T', ' ');
     }
 }

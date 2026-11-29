@@ -29,18 +29,17 @@ public class Main {
         boolean isDateOnly = (userInput.length() == 10);
 
         String url = "https://calendar.lib.purdue.edu/spaces/availability/grid";
+        String walcBody = "lid=13748&gid=29397&eid=-1&seat=0&seatId=0&zone=0" + "&start=" + queryDate + "&end=" + nextDate + "&pageIndex=0&pageSize=18";
+        String hsseBody = "lid=9178&gid=28425&eid=-1&seat=0&seatId=0&zone=0" + "&start=" + queryDate + "&end=" + nextDate + "&pageIndex=0&pageSize=18";
 
-        String walcBody = "lid=13748&gid=29397&eid=-1&seat=0&seatId=0&zone=0"
-                + "&start=" + queryDate + "&end=" + nextDate + "&pageIndex=0&pageSize=18";
-
-        String hsseBody = "lid=9178&gid=28425&eid=-1&seat=0&seatId=0&zone=0"
-                + "&start=" + queryDate + "&end=" + nextDate + "&pageIndex=0&pageSize=18";
-
+        // Built-in Java HttpClient avoids external HTTP dependencies and can be reused across requests.
         HttpClient client = HttpClient.newHttpClient();
+        // LibCal's grid endpoint expects form-encoded POST parameters and a Referer header matching the spaces UI.
         HttpRequest walcRequest = HttpRequest.newBuilder()
                 .uri(URI.create(url))
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .header("Referer", "https://calendar.lib.purdue.edu/spaces")
+                // BodyPublishers.ofString sends the form payload as a POST body rather than query parameters.
                 .POST(HttpRequest.BodyPublishers.ofString(walcBody))
                 .build();
 
@@ -52,16 +51,18 @@ public class Main {
                 .build();
 
         try {
+            // Synchronous client.send(...) ensures responses are back before parsing and filtering;
+            // BodyHandlers.ofString() reads the raw JSON payload directly into a String for LibCalParser.
             HttpResponse<String> walcResponse = client.send(walcRequest, HttpResponse.BodyHandlers.ofString());
             HttpResponse<String> hsseResponse = client.send(hsseRequest, HttpResponse.BodyHandlers.ofString());
 
             if (walcResponse.statusCode() == 200 && hsseResponse.statusCode() == 200) {
                 System.out.println("Status: 200");
             } else {
-                System.out.println("Status: WALC=" + walcResponse.statusCode()
-                        + ", HSSE=" + hsseResponse.statusCode());
+                System.out.println("Status: WALC=" + walcResponse.statusCode() + ", HSSE=" + hsseResponse.statusCode());
             }
 
+            // Allow partial results if one building succeeds while the other returns a non-200 status.
             if (walcResponse.statusCode() == 200 || hsseResponse.statusCode() == 200) {
                 LibCalParser parser = new LibCalParser();
                 ArrayList<TimeSlot> allSlots = new ArrayList<>();
@@ -93,8 +94,7 @@ public class Main {
                     }
                 }
 
-                System.out.printf("%-8s | %-10s | %-19s | %-19s | %-6s%n",
-                        "Building", "Room", "Start", "End", "Status");
+                System.out.printf("%-8s | %-10s | %-19s | %-19s | %-6s%n", "Building", "Room", "Start", "End", "Status");
                 System.out.println("---------+---------+---------------------+---------------------+-------");
 
                 for (int i = 0; i < rowsToPrint.size(); i++) {
@@ -104,12 +104,7 @@ public class Main {
                     String room = (idx >= 0) ? rooms.getRoomName(idx) : String.valueOf(slot.getItemId());
                     String status = slot.isBooked() ? "BOOKED" : "FREE";
 
-                    System.out.printf("%-8s | %-10s | %-19s | %-19s | %-6s%n",
-                            building,
-                            room,
-                            slot.getStart(),
-                            slot.getEnd(),
-                            status);
+                    System.out.printf("%-8s | %-10s | %-19s | %-19s | %-6s%n", building,room, slot.getStart(), slot.getEnd(),status);
                 }
             }
         } catch (Exception e) {

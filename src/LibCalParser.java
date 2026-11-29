@@ -1,6 +1,9 @@
 import java.util.ArrayList;
 
-// Parses LibCal JSON manually using String methods and ArrayList (no external libraries).
+/**
+ * Parses LibCal JSON manually using String methods and ArrayList (no external libraries).
+ * Creates TimeSlot objects for filtering and table formatting. 
+*/
 public class LibCalParser {
 
     public ArrayList<TimeSlot> parseSlots(String json) {
@@ -21,7 +24,6 @@ public class LibCalParser {
             int itemId = readNumberAfterKey(block, "\"itemId\":");
             String className = readTextAfterKey(block, "\"className\":\"");
 
-            // Only add if we found a start time and room itemId.
             if (start != null && itemId != 0) {
                 slots.add(new TimeSlot(start, end, itemId, className));
             }
@@ -30,7 +32,6 @@ public class LibCalParser {
         return slots;
     }
 
-    // Finds a text value in quotes right after a key like "\"start\":\""
     private String readTextAfterKey(String text, String key) {
         int keyIndex = text.indexOf(key);
         if (keyIndex == -1) {
@@ -46,7 +47,6 @@ public class LibCalParser {
         return text.substring(valueStart, valueEnd);
     }
 
-    // Finds an integer value right after a key like "\"itemId\":"
     private int readNumberAfterKey(String text, String key) {
         int keyIndex = text.indexOf(key);
         if (keyIndex == -1) {
@@ -56,7 +56,7 @@ public class LibCalParser {
         int valueStart = keyIndex + key.length();
         int valueEnd = valueStart;
 
-        // Move forward while characters are digits (0-9).
+        // Numbers in JSON aren't quoted, so advance until a non-digit (such as ',' or '}') is reached.
         while (valueEnd < text.length() && Character.isDigit(text.charAt(valueEnd))) {
             valueEnd++;
         }

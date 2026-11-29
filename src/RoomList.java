@@ -1,5 +1,10 @@
 import java.util.ArrayList;
 
+/**
+ * Stores the list of tracked WALC and HSSE study rooms and maps each LibCal room ID to its building and display name.
+ * This is kept different from the TimeSlot class so the room details don't have to be stored on every 1 hour slot for teh same room.
+ * FreeRoomFinder uses it to filter tracked rooms and Main uses to make table of slots.
+*/
 public class RoomList {
     private ArrayList<Integer> itemIds = new ArrayList<>();
     private ArrayList<String> buildings = new ArrayList<>();
@@ -35,9 +40,19 @@ public class RoomList {
         if (index < 0 || index >= itemIds.size()) {
             return false;
         }
-        String b = buildings.get(index);
-        return "WALC".equalsIgnoreCase(b)
-                || "HSSE".equalsIgnoreCase(b);
+        String building = buildings.get(index);
+        if (building == null) {
+            return false;
+        }
+
+        switch (building.toUpperCase()) {
+            case "WALC":
+                return true;
+            case "HSSE":
+                return true;
+            default:
+                return false;
+        }
     }
 
     public String getBuilding(int index) {
