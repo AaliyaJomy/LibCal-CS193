@@ -5,6 +5,7 @@ import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.time.LocalDate;
 import java.util.Scanner;
 
@@ -25,8 +26,17 @@ public class Main {
             return;
         }
         String queryDate = userInput.substring(0, 10);
-        String nextDate = LocalDate.parse(queryDate).plusDays(1).toString();
         boolean isDateOnly = (userInput.length() == 10);
+
+        // Validate calendar date before making network calls so bad dates print a clean error message.
+        LocalDate parsedDate;
+        try {
+            parsedDate = LocalDate.parse(queryDate);
+        } catch (DateTimeParseException e) {
+            System.out.println("Invalid date. Please use YYYY-MM-DD or YYYY-MM-DD HH:mm.");
+            return;
+        }
+        String nextDate = parsedDate.plusDays(1).toString();
 
         String url = "https://calendar.lib.purdue.edu/spaces/availability/grid";
         String walcBody = "lid=13748&gid=29397&eid=-1&seat=0&seatId=0&zone=0" + "&start=" + queryDate + "&end=" + nextDate + "&pageIndex=0&pageSize=18";
