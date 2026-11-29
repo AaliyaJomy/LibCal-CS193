@@ -95,5 +95,9 @@ WALC     | WALC 3076  | 2026-12-17 08:00:00 | 2026-12-17 08:30:00 | FREE
     
 - [x] Debug: Fix parsing issue for HSSE rooms and invalid format error message display
 
+- [ ] Future: Adding an optional auto-refresh loop for live availability changes.
+
+- [ ] Future: Filtering or comparing by specific room/building
+
 ## Demo
 Watch the project walkthrough here:
