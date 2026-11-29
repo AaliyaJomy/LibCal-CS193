@@ -100,4 +100,4 @@ WALC     | WALC 3076  | 2026-12-17 08:00:00 | 2026-12-17 08:30:00 | FREE
 - [ ] Future: Filtering or comparing by specific room/building
 
 ## Demo
-Watch the project walkthrough here:
+Watch the project walkthrough here: https://drive.google.com/file/d/12sJgRJxwTDnBtgCRIMK9sc92rljl8s0B/view
